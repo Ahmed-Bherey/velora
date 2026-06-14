@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Events;
+
+use App\Models\Reservation;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class ReservationNoShow implements ShouldBroadcast
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(public readonly Reservation $reservation) {}
+
+    public function broadcastOn(): array
+    {
+        return [
+            new PrivateChannel("restaurant.{$this->reservation->restaurant_id}"),
+        ];
+    }
+
+    public function broadcastAs(): string
+    {
+        return 'reservation.no_show';
+    }
+
+    public function broadcastWith(): array
+    {
+        return [
+            'reservation_id'    => $this->reservation->id,
+            'confirmation_code' => $this->reservation->confirmation_code,
+            'table_id'          => $this->reservation->table_id,
+            'marked_at'         => now()->toIso8601String(),
+        ];
+    }
+}
