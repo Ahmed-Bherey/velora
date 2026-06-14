@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>توثيق نظام Velora — وثيقة معمارية شاملة</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #242736;
+    --border: #2e3147;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #6366f1;
+    --accent2: #8b5cf6;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --orange: #f97316;
+    --cyan: #06b6d4;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+    transition: background 0.3s, color 0.3s;
+  }
+  /* Sidebar */
+  #sidebar {
+    position: fixed;
+    right: 0; top: 0; bottom: 0;
+    width: 280px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 20px 0;
+    transition: transform 0.3s;
+  }
+  #sidebar h2 { padding: 0 20px 12px; font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  #sidebar a { display: block; padding: 7px 20px; color: var(--text-muted); text-decoration: none; font-size: 13px; border-right: 3px solid transparent; transition: all 0.2s; }
+  #sidebar a:hover, #sidebar a.active { color: var(--accent); border-right-color: var(--accent); background: rgba(99,102,241,0.08); }
+  /* Main content */
+  #main { margin-right: 280px; padding: 40px 48px; max-width: 1200px; }
+  /* Header */
+  .doc-header { background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); border-radius: var(--radius); padding: 48px; margin-bottom: 40px; color: white; }
+  .doc-header h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+  .doc-header p { opacity: 0.85; font-size: 1rem; }
+  .doc-header .meta { display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+  .doc-header .meta span { background: rgba(255,255,255,0.15); padding: 4px 14px; border-radius: 20px; font-size: 13px; }
+  /* Sections */
+  .section { margin-bottom: 56px; scroll-margin-top: 24px; }
+  .section-title { font-size: 1.5rem; font-weight: 700; color: var(--text); border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+  .section-title .icon { font-size: 1.3rem; }
+  h3 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin: 24px 0 12px; }
+  h4 { font-size: 0.95rem; font-weight: 600; color: var(--accent); margin: 16px 0 8px; }
+  p { margin-bottom: 12px; color: var(--text); }
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+  .stat-card .num { font-size: 2.4rem; font-weight: 800; color: var(--accent); }
+  .stat-card .label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-bottom: 24px; border-radius: var(--radius); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--surface2); color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 16px; text-align: right; }
+  td { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+  tr:hover td { background: rgba(99,102,241,0.04); }
+  /* Badges */
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-blue { background: rgba(99,102,241,0.15); color: var(--accent); }
+  .badge-cyan { background: rgba(6,182,212,0.15); color: var(--cyan); }
+  .badge-orange { background: rgba(249,115,22,0.15); color: var(--orange); }
+  /* Code */
+  pre { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 20px; overflow-x: auto; margin-bottom: 16px; }
+  code { font-family: 'Fira Code', 'Cascadia Code', monospace; font-size: 13px; color: #e2e8f0; }
+  .inline-code { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: monospace; font-size: 13px; color: var(--cyan); }
+  /* Mermaid */
+  .diagram-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; overflow-x: auto; }
+  .diagram-wrap .mermaid { text-align: center; }
+  /* Alert boxes */
+  .alert { border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; border-right: 4px solid; }
+  .alert-info { background: rgba(99,102,241,0.1); border-color: var(--accent); }
+  .alert-warn { background: rgba(245,158,11,0.1); border-color: var(--yellow); }
+  .alert-danger { background: rgba(239,68,68,0.1); border-color: var(--red); }
+  .alert-success { background: rgba(16,185,129,0.1); border-color: var(--green); }
+  /* Progress bar */
+  .progress-wrap { background: var(--surface2); border-radius: 8px; height: 12px; overflow: hidden; margin-bottom: 8px; }
+  .progress-bar { height: 100%; border-radius: 8px; transition: width 0.5s; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  /* Score ring */
+  .score-ring { display: inline-flex; align-items: center; justify-content: center; width: 120px; height: 120px; border-radius: 50%; border: 8px solid var(--accent); font-size: 2rem; font-weight: 800; color: var(--accent); margin: 0 auto 8px; }
+  /* Toggle */
+  #theme-toggle { position: fixed; top: 20px; left: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 50px; padding: 8px 16px; cursor: pointer; font-size: 13px; color: var(--text); z-index: 200; transition: all 0.2s; }
+  #theme-toggle:hover { background: var(--accent); color: white; border-color: var(--accent); }
+  /* Print */
+  @media print {
+    #sidebar, #theme-toggle { display: none; }
+    #main { margin-right: 0; padding: 20px; }
+    .section { page-break-inside: avoid; }
+    .diagram-wrap { page-break-inside: avoid; }
+  }
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-right: 0; padding: 20px; }
+  }
+  /* List styles */
+  ul, ol { padding-right: 24px; margin-bottom: 12px; }
+  li { margin-bottom: 4px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-theme="dark">
+
+<button id="theme-toggle" onclick="toggleTheme()">🌙 الوضع الفاتح</button>
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <h2>فهرس المحتوى</h2>
+  <a href="#s1">١. الملخص التنفيذي</a>
+  <a href="#s2">٢. معمارية النظام</a>
+  <a href="#s3">٣. تدفق المصادقة</a>
+  <a href="#s4">٤. الأدوار والصلاحيات</a>
+  <a href="#s5">٥. قاعدة البيانات</a>
+  <a href="#s6">٦. الوحدات الأساسية</a>
+  <a href="#s7">٧. تدفقات العمل</a>
+  <a href="#s8">٨. نظرة عامة على الـ API</a>
+  <a href="#s9">٩. الأحداث والبث</a>
+  <a href="#s10">١٠. الإشعارات</a>
+  <a href="#s11">١١. نظام الدفع</a>
+  <a href="#s12">١٢. تكامل Firebase</a>
+  <a href="#s13">١٣. المهام المجدولة</a>
+  <a href="#s14">١٤. الخدمات الخارجية</a>
+  <a href="#s15">١٥. متغيرات البيئة</a>
+  <a href="#s16">١٦. دليل النشر الإنتاجي</a>
+  <a href="#s17">١٧. المخاطر والديون التقنية</a>
+  <a href="#s18">١٨. تقرير الجاهزية</a>
+</nav>
+
+<!-- Main -->
+<main id="main">
+
+  <!-- Header -->
+  <div class="doc-header">
+    <h1>🍽️ نظام Velora — الوثيقة المعمارية الشاملة</h1>
+    <p>توثيق تقني كامل للواجهة الخلفية المبنية على Laravel 12، يغطي المعمارية والـ API والتدفقات التجارية والتكاملات الخارجية</p>
+    <div class="meta">
+      <span>📅 يونيو 2026</span>
+      <span>⚙️ Laravel 12</span>
+      <span>🔐 Laravel Sanctum</span>
+      <span>📡 Laravel Reverb</span>
+      <span>💳 Paymob Accept V1</span>
+      <span>🔥 Firebase FCM v1</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S1: Executive Summary -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s1">
+    <div class="section-title"><span class="icon">📋</span> ١. الملخص التنفيذي</div>
+
+    <div class="card-grid">
+      <div class="stat-card"><div class="num">44</div><div class="label">جدول في قاعدة البيانات</div></div>
+      <div class="stat-card"><div class="num">90+</div><div class="label">نقطة API</div></div>
+      <div class="stat-card"><div class="num">15</div><div class="label">حدث بث فوري</div></div>
+      <div class="stat-card"><div class="num">7</div><div class="label">أنواع إشعارات</div></div>
+      <div class="stat-card"><div class="num">27</div><div class="label">متحكم (Controller)</div></div>
+      <div class="stat-card"><div class="num">25</div><div class="label">خدمة (Service)</div></div>
+    </div>
+
+    <div class="card">
+      <h3>ما هو Velora؟</h3>
+      <p>Velora هو نظام إدارة مطاعم متكامل يربط بين أصحاب المطاعم والعملاء عبر منصة رقمية موحدة. يتيح النظام إدارة الحجوزات وقوائم الانتظار والطلبات والمدفوعات والمكافآت والمزيد — كل ذلك في الوقت الفعلي.</p>
+
+      <h3>المكونات الرئيسية</h3>
+      <div class="two-col">
+        <div>
+          <h4>الواجهة الخلفية</h4>
+          <ul>
+            <li>Laravel 12 + PHP 8.3</li>
+            <li>MySQL — قاعدة البيانات الرئيسية</li>
+            <li>Redis — الطوابير والجلسات والذاكرة المؤقتة</li>
+            <li>Laravel Sanctum — المصادقة بـ Bearer Tokens</li>
+            <li>Spatie Laravel Permission — الأدوار والصلاحيات</li>
+          </ul>
+        </div>
+        <div>
+          <h4>البنية التحتية</h4>
+          <ul>
+            <li>Laravel Reverb — WebSocket ذاتي الاستضافة</li>
+            <li>Firebase FCM v1 — الإشعارات الفورية للموبايل</li>
+            <li>Paymob Accept V1 — بوابة الدفع الإلكتروني</li>
+            <li>AWS S3 — تخزين الملفات والصور</li>
+            <li>SMTP — البريد الإلكتروني</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>الجمهور المستهدف</h3>
+      <ul>
+        <li><strong>أصحاب المطاعم:</strong> إدارة الفروع والقاعات والطاولات والقوائم والعروض</li>
+        <li><strong>مديرو المطاعم:</strong> إدارة الحجوزات والموظفين والطلبات</li>
+        <li><strong>العملاء:</strong> الحجز وقوائم الانتظار والطلبات والمدفوعات ونقاط الولاء</li>
+        <li><strong>المشرف العام (Super Admin):</strong> إشراف كامل على جميع الكيانات</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S2: System Architecture -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s2">
+    <div class="section-title"><span class="icon">🏗️</span> ٢. معمارية النظام</div>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+graph TB
+    subgraph Clients["العملاء"]
+        MOB[📱 تطبيق الموبايل\nAngular/React Native]
+        WEB[🌐 لوحة التحكم\nAngular Web]
+    end
+
+    subgraph API["طبقة الـ API — Laravel 12"]
+        GW[🔀 API Gateway\n/api/v1/*]
+        AUTH[🔐 Sanctum Auth\nBearer Token]
+        CTRL[📦 Controllers\n27 متحكم]
+        SVC[⚙️ Services\n25 خدمة]
+        MDL[🗃️ Models\n44 نموذج]
+    end
+
+    subgraph Realtime["البث الفوري"]
+        REV[📡 Laravel Reverb\nWebSocket Server]
+        EVT[⚡ Events\n15 حدث]
+    end
+
+    subgraph Queue["الطوابير والمهام"]
+        QUEUE[🔄 Queue Worker\ndatabase driver]
+        NOTIFY[🔔 Notifications\n7 أنواع]
+        SCHED[⏰ Scheduler\n3 أوامر مجدولة]
+    end
+
+    subgraph External["الخدمات الخارجية"]
+        PAYMOB[💳 Paymob Accept V1]
+        FCM[🔥 Firebase FCM v1]
+        S3[☁️ AWS S3]
+        SMTP[📧 SMTP Email]
+    end
+
+    subgraph DB["قاعدة البيانات"]
+        MYSQL[(🗄️ MySQL)]
+        REDIS[(⚡ Redis)]
+    end
+
+    MOB -->|HTTPS + Bearer| GW
+    WEB -->|HTTPS + Bearer| GW
+    GW --> AUTH
+    AUTH --> CTRL
+    CTRL --> SVC
+    SVC --> MDL
+    MDL --> MYSQL
+    SVC --> REDIS
+    SVC --> EVT
+    EVT --> REV
+    EVT --> QUEUE
+    QUEUE --> NOTIFY
+    NOTIFY --> FCM
+    NOTIFY --> SMTP
+    SVC --> PAYMOB
+    MDL --> S3
+    SCHED -->|cron| QUEUE
+
+    classDef api fill:#6366f1,color:#fff,stroke:none
+    classDef external fill:#10b981,color:#fff,stroke:none
+    classDef db fill:#f59e0b,color:#fff,stroke:none
+    class GW,AUTH,CTRL,SVC,MDL api
+    class PAYMOB,FCM,S3,SMTP external
+    class MYSQL,REDIS db
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>مبادئ المعمارية</h3>
+      <ul>
+        <li><strong>Thin Controllers / Fat Services:</strong> المتحكمات تتولى التحقق من المدخلات فقط، بينما تحتوي الـ Services على كامل منطق الأعمال</li>
+        <li><strong>Repository Pattern عبر Eloquent:</strong> Models تعمل كـ Active Record مع Scopes وRelationships</li>
+        <li><strong>Event-Driven:</strong> الأحداث تفصل بين الوحدات وتتيح البث الفوري والإشعارات بشكل غير متزامن</li>
+        <li><strong>Queue-First للإشعارات:</strong> جميع الإشعارات السبعة تُنفَّذ على <span class="inline-code">notifications</span> queue</li>
+        <li><strong>DB Transactions للبيانات الحساسة:</strong> الحجوزات والطلبات والمدفوعات تستخدم <span class="inline-code">SELECT FOR UPDATE</span> لمنع التعارض</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S3: Authentication Flow -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s3">
+    <div class="section-title"><span class="icon">🔐</span> ٣. تدفق المصادقة</div>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as 📱 العميل
+    participant A as 🔀 API
+    participant DB as 🗄️ قاعدة البيانات
+    participant FCM as 🔥 FCM
+
+    C->>A: POST /api/v1/auth/register
+    A->>DB: إنشاء مستخدم جديد
+    DB-->>A: المستخدم
+    A->>DB: تعيين دور "customer"
+    A->>DB: إرسال بريد التحقق من الإيميل
+    A-->>C: 201 {token, user}
+
+    Note over C,A: تسجيل الدخول
+
+    C->>A: POST /api/v1/auth/login
+    A->>DB: التحقق من البيانات
+    A->>DB: حذف جميع التوكنات القديمة (جلسة واحدة)
+    A->>DB: إنشاء Sanctum Token جديد
+    A-->>C: 200 {token, user, roles}
+
+    Note over C,A: تسجيل رمز FCM
+
+    C->>A: POST /api/v1/auth/device-token
+    A->>DB: حفظ device_token + platform
+    A-->>C: 200
+
+    Note over C,A: الطلبات المحمية
+
+    C->>A: GET /api/v1/... + Authorization: Bearer {token}
+    A->>DB: التحقق من الـ Token عبر Sanctum
+    A-->>C: البيانات المطلوبة
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>تفاصيل التنفيذ</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>الآلية</th><th>التفاصيل</th></tr>
+          <tr><td>نوع التوكن</td><td>Laravel Sanctum — Personal Access Tokens مخزنة في <span class="inline-code">personal_access_tokens</span></td></tr>
+          <tr><td>جلسة واحدة</td><td>عند تسجيل الدخول: <span class="inline-code">$user->tokens()->delete()</span> قبل إنشاء توكن جديد</td></tr>
+          <tr><td>الـ Guard</td><td><span class="inline-code">guard_name = 'sanctum'</span> لجميع أدوار Spatie</td></tr>
+          <tr><td>Super Admin</td><td><span class="inline-code">Gate::before()</span> في AppServiceProvider — يتجاوز جميع صلاحيات Gate</td></tr>
+          <tr><td>تسجيل الخروج</td><td>حذف التوكن الحالي فقط <span class="inline-code">$user->currentAccessToken()->delete()</span></td></tr>
+          <tr><td>إعادة تعيين كلمة المرور</td><td>OTP ذو 6 أرقام مخزن في <span class="inline-code">password_reset_tokens</span></td></tr>
+          <tr><td>التحقق من الإيميل</td><td>Laravel MustVerifyEmail — رابط مُوقَّع</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S4: Roles & Permissions -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s4">
+    <div class="section-title"><span class="icon">👥</span> ٤. الأدوار والصلاحيات</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الدور</th><th>القيمة في الـ Enum</th><th>الصلاحيات</th><th>ملاحظات</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-red">Super Admin</span></td>
+            <td><span class="inline-code">super-admin</span></td>
+            <td>كل الصلاحيات — Gate::before() تُعيد true تلقائياً</td>
+            <td>يتجاوز جميع السياسات</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">Restaurant Owner</span></td>
+            <td><span class="inline-code">restaurant-owner</span></td>
+            <td>إدارة مطاعمه وفروعه وقوائمه وموظفيه والاشتراكات</td>
+            <td>يملك Restaurant models</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-yellow">Restaurant Manager</span></td>
+            <td><span class="inline-code">restaurant-manager</span></td>
+            <td>إدارة حجوزات وطلبات وطاولات فرع محدد</td>
+            <td>مرتبط بـ branch معين</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">Customer</span></td>
+            <td><span class="inline-code">customer</span></td>
+            <td>حجز، طلب، دفع، مراجعة، ولاء</td>
+            <td>يُعيَّن تلقائياً عند التسجيل</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>السياسات المسجلة (Policies)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>السياسة</th><th>النموذج</th><th>الإجراءات المحمية</th></tr></thead>
+          <tbody>
+            <tr><td>RestaurantPolicy</td><td>Restaurant</td><td>update, delete, manage</td></tr>
+            <tr><td>ReservationPolicy</td><td>Reservation</td><td>view, update, cancel</td></tr>
+            <tr><td>OrderPolicy</td><td>Order</td><td>view, update, cancel</td></tr>
+            <tr><td>PaymentPolicy</td><td>Payment</td><td>refund, view</td></tr>
+            <tr><td>ReviewPolicy</td><td>Review</td><td>update, delete</td></tr>
+            <tr><td>MenuItemPolicy</td><td>MenuItem</td><td>create, update, delete</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S5: Database Overview -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s5">
+    <div class="section-title"><span class="icon">🗄️</span> ٥. نظرة عامة على قاعدة البيانات</div>
+
+    <div class="card">
+      <p>يحتوي النظام على <strong>44 جدولاً</strong> مقسمة إلى مجموعات وظيفية:</p>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+erDiagram
+    users ||--o{ restaurants : "owns"
+    users ||--o{ reservations : "makes"
+    users ||--o{ orders : "places"
+    users ||--o{ payments : "pays"
+    users ||--|| loyalty_accounts : "has"
+
+    restaurants ||--o{ restaurant_branches : "has"
+    restaurants ||--o{ menu_categories : "has"
+    restaurant_branches ||--o{ halls : "has"
+    restaurant_branches ||--o{ tables : "has"
+    restaurant_branches ||--o{ reservations : "receives"
+
+    reservations ||--o{ reservation_guests : "has"
+    reservations ||--o{ payments : "paid_via"
+
+    orders ||--o{ order_items : "contains"
+    orders ||--o{ payments : "paid_via"
+    orders ||--o{ invoices : "generates"
+
+    payments ||--o{ payment_logs : "tracks"
+    payments ||--o{ refunds : "may_have"
+    payments ||--|| invoices : "generates"
+
+    menu_categories ||--o{ menu_items : "contains"
+    menu_items ||--o{ menu_item_variants : "has"
+    menu_items ||--o{ addon_groups : "has"
+    addon_groups ||--o{ addons : "contains"
+      </div>
+    </div>
+
+    <h3>جداول النظام حسب المجموعة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المجموعة</th><th>الجداول</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue">المصادقة</span></td><td>users, personal_access_tokens, password_reset_tokens, email_verification_tokens, device_tokens</td></tr>
+          <tr><td><span class="badge badge-orange">المطاعم</span></td><td>restaurants, restaurant_branches, halls, tables, restaurant_categories, restaurant_features, restaurant_schedules, restaurant_images</td></tr>
+          <tr><td><span class="badge badge-yellow">الحجوزات</span></td><td>reservations, reservation_guests, reservation_reviews, reservation_favorites, reservation_notifications</td></tr>
+          <tr><td><span class="badge badge-green">القائمة</span></td><td>menu_categories, menu_items, menu_item_variants, addon_groups, addons, ingredients, menu_item_availability</td></tr>
+          <tr><td><span class="badge badge-cyan">الطلبات</span></td><td>orders, order_items, order_item_addons</td></tr>
+          <tr><td><span class="badge badge-red">المدفوعات</span></td><td>payments, payment_logs, refunds, invoices, qr_codes</td></tr>
+          <tr><td><span class="badge badge-blue">الانتظار والمكافآت</span></td><td>waiting_lists, waiting_list_entries, loyalty_accounts, loyalty_transactions</td></tr>
+          <tr><td><span class="badge badge-orange">الامتيازات</span></td><td>coupons, coupon_usages, happy_hours, birthday_offers, events, featured_listings</td></tr>
+          <tr><td><span class="badge badge-yellow">الأعمال</span></td><td>staff_members, subscriptions, delivery_areas, notifications</td></tr>
+          <tr><td><span class="badge badge-green">النظام</span></td><td>jobs, failed_jobs, cache, roles, permissions, model_has_roles, model_has_permissions, role_has_permissions</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S6: Core Business Modules -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s6">
+    <div class="section-title"><span class="icon">⚙️</span> ٦. الوحدات التجارية الأساسية</div>
+
+    <!-- Reservations -->
+    <div class="card">
+      <h3>📅 نظام الحجوزات (ReservationService)</h3>
+      <p>نظام حجز متكامل مع حماية من الحجز المزدوج عبر <span class="inline-code">DB::transaction + SELECT FOR UPDATE</span>.</p>
+      <h4>حالات الحجز (7 حالات)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الحالة</th><th>القيمة</th><th>الوصف</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-yellow">Pending</span></td><td><span class="inline-code">pending</span></td><td>في انتظار التأكيد من المطعم</td></tr>
+            <tr><td><span class="badge badge-blue">Confirmed</span></td><td><span class="inline-code">confirmed</span></td><td>تم التأكيد — الطاولة محجوزة</td></tr>
+            <tr><td><span class="badge badge-green">Seated</span></td><td><span class="inline-code">seated</span></td><td>العميل جلس على الطاولة</td></tr>
+            <tr><td><span class="badge badge-cyan">Completed</span></td><td><span class="inline-code">completed</span></td><td>انتهاء الحجز بنجاح</td></tr>
+            <tr><td><span class="badge badge-red">Cancelled</span></td><td><span class="inline-code">cancelled</span></td><td>إلغاء من قِبل العميل أو المطعم</td></tr>
+            <tr><td><span class="badge badge-orange">No-Show</span></td><td><span class="inline-code">no_show</span></td><td>لم يحضر العميل — تُعيَّن تلقائياً بعد 15 دقيقة</td></tr>
+            <tr><td><span class="badge badge-red">Expired</span></td><td><span class="inline-code">expired</span></td><td>انتهت مهلة تأكيد الحجز</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Orders -->
+    <div class="card">
+      <h3>🛒 نظام الطلبات (OrderService)</h3>
+      <p>إدارة دورة حياة الطلب الكاملة مع تكامل نقاط الولاء عند الإكمال.</p>
+      <h4>حالات الطلب (7 حالات) مع مصفوفة الانتقالات</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الحالة</th><th>يمكن الانتقال إلى</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-yellow">pending</span></td><td>confirmed, cancelled</td></tr>
+            <tr><td><span class="badge badge-blue">confirmed</span></td><td>preparing, cancelled</td></tr>
+            <tr><td><span class="badge badge-cyan">preparing</span></td><td>ready, cancelled</td></tr>
+            <tr><td><span class="badge badge-green">ready</span></td><td>out_for_delivery, completed</td></tr>
+            <tr><td><span class="badge badge-orange">out_for_delivery</span></td><td>completed</td></tr>
+            <tr><td><span class="badge badge-green">completed</span></td><td>(نهاية — تُضاف نقاط الولاء)</td></tr>
+            <tr><td><span class="badge badge-red">cancelled</span></td><td>(نهاية)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>أنواع الطلبات</h4>
+      <ul>
+        <li><strong>dine_in:</strong> تناول الطعام داخل المطعم</li>
+        <li><strong>takeaway:</strong> طلب للاصطحاب</li>
+        <li><strong>delivery:</strong> توصيل للمنزل</li>
+      </ul>
+      <p><strong>ضريبة القيمة المضافة:</strong> 14% مُشفَّرة ثابتة في <span class="inline-code">Order::recalculateTotals()</span></p>
+    </div>
+
+    <!-- Waiting List -->
+    <div class="card">
+      <h3>⏳ قائمة الانتظار (WaitingListService)</h3>
+      <p>نظام انتظار ذكي مع تقدير وقت الانتظار وإدارة دورة حياة كل إدخال.</p>
+      <ul>
+        <li>تقدير الانتظار: <strong>20 دقيقة × الموضع في القائمة</strong></li>
+        <li>الترقية: عند توفر طاولة، يُرسَل إشعار للعميل الأول في القائمة</li>
+        <li>الإقعاد: تحويل إدخال الانتظار إلى حجز مؤكد تلقائياً</li>
+      </ul>
+    </div>
+
+    <!-- Loyalty -->
+    <div class="card">
+      <h3>⭐ نظام الولاء (LoyaltyService)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الفئة</th><th>الحد الأدنى (نقاط)</th><th>مضاعف النقاط</th><th>قيمة 100 نقطة</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-orange">برونز</span></td><td>0</td><td>1×</td><td>10 ج.م</td></tr>
+            <tr><td><span class="badge badge-yellow">فضي</span></td><td>1,000</td><td>1.5×</td><td>10 ج.م</td></tr>
+            <tr><td><span class="badge badge-yellow">ذهبي</span></td><td>5,000</td><td>2×</td><td>10 ج.م</td></tr>
+            <tr><td><span class="badge badge-cyan">بلاتيني</span></td><td>15,000</td><td>3×</td><td>10 ج.م</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>معدل الكسب: <strong>1 نقطة لكل 1 جنيه مصري</strong> × مضاعف الفئة</p>
+    </div>
+
+    <!-- Marketplace & Analytics -->
+    <div class="card">
+      <h3>🏪 السوق الإلكتروني والتحليلات</h3>
+      <ul>
+        <li><strong>MarketplaceService:</strong> قائمة المطاعم مع الفلترة (المطبخ، الموقع، السعر، التقييم) والترتيب حسب المسافة</li>
+        <li><strong>AdvancedAnalyticsService:</strong> أوقات الذروة، الإيرادات لكل طاولة/فرع، معدل الإشغال، التحليلات التفصيلية</li>
+        <li><strong>SubscriptionService:</strong> اشتراكات المطاعم مع فترة تجريبية 14 يوماً</li>
+        <li><strong>QR System:</strong> توليد رموز QR للطاولات لتسهيل الطلب الذاتي</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S7: Business Flows -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s7">
+    <div class="section-title"><span class="icon">🔄</span> ٧. تدفقات العمل</div>
+
+    <h3>تدفق الحجز</h3>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart TD
+    A([🙋 عميل يريد حجز طاولة]) --> B[POST /reservations]
+    B --> C{التحقق من التوفر\nSELECT FOR UPDATE}
+    C -->|غير متاح| D[❌ 409 Conflict]
+    C -->|متاح| E[إنشاء الحجز - pending]
+    E --> F[📧 إشعار للعميل\nReservationCreatedNotification]
+    F --> G[📡 بث فوري\nReservationCreated Event]
+    G --> H{المطعم يؤكد؟}
+    H -->|لا - انتهت المهلة| I[⏰ ExpireReservations Command\nكل 15 دقيقة]
+    I --> J[الحالة: expired]
+    H -->|نعم| K[الحالة: confirmed]
+    K --> L[📧 ReservationConfirmedNotification]
+    L --> M{العميل يحضر؟}
+    M -->|لا - 15 دقيقة بعد الموعد| N[MarkNoShow Command]
+    N --> O[الحالة: no_show]
+    M -->|نعم| P[الحالة: seated]
+    P --> Q[الحالة: completed]
+      </div>
+    </div>
+
+    <h3>تدفق الدفع عبر Paymob</h3>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as 📱 العميل
+    participant API as 🔀 Laravel API
+    participant PM as 💳 Paymob
+    participant DB as 🗄️ قاعدة البيانات
+    participant WH as 🔔 Webhook
+
+    C->>API: POST /payments/initiate
+    API->>DB: إنشاء Payment (status: pending)
+    API->>PM: Step 1 — POST /auth/tokens
+    PM-->>API: auth_token
+    API->>PM: Step 2 — POST /ecommerce/orders
+    PM-->>API: paymob_order_id
+    API->>PM: Step 3 — POST /acceptance/payment_keys
+    PM-->>API: payment_key
+    API->>DB: تحديث gateway_response
+    API-->>C: {iframe_url, payment_key, callback_url}
+    C->>PM: فتح iframe الدفع
+    PM->>WH: POST /payments/webhook/paymob (HMAC-SHA512)
+    WH->>DB: تحقق من payment_number
+    WH->>DB: تحديث status إلى PAID
+    WH->>DB: إنشاء Invoice (14% VAT)
+    WH->>C: PaymentConfirmedNotification
+    WH->>C: PaymentProcessed Event (WebSocket)
+      </div>
+    </div>
+
+    <h3>تدفق قائمة الانتظار</h3>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart LR
+    A([عميل ينضم للانتظار]) --> B[POST /waiting-lists/{id}/join]
+    B --> C[إنشاء waiting_list_entry\nالحالة: waiting]
+    C --> D[تقدير الوقت: 20 دقيقة × الموضع]
+    D --> E{طاولة تتوفر؟}
+    E -->|نعم| F[POST /waiting-lists/{id}/promote]
+    F --> G[إشعار للعميل بالترقية]
+    G --> H{العميل يتجاوب؟}
+    H -->|يُقعَد| I[seat → حجز مؤكد]
+    H -->|لا يتجاوب| J[إلغاء الإدخال]
+    J --> K[الانتقال للتالي في القائمة]
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S8: API Overview -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s8">
+    <div class="section-title"><span class="icon">🔌</span> ٨. نظرة عامة على الـ API</div>
+
+    <div class="alert alert-info">
+      <strong>Base URL:</strong> <span class="inline-code">https://api.velora.app/api/v1</span> — جميع النقاط محمية بـ Sanctum إلا ما هو مُحدد صراحةً
+    </div>
+
+    <h3>المصادقة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>المسار</th><th>الوصف</th><th>المصادقة</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/auth/register</td><td>تسجيل مستخدم جديد</td><td>عام</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/auth/login</td><td>تسجيل الدخول</td><td>عام</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/auth/logout</td><td>تسجيل الخروج</td><td>مطلوب</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/auth/forgot-password</td><td>طلب إعادة تعيين كلمة المرور</td><td>عام</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/auth/reset-password</td><td>إعادة تعيين كلمة المرور بـ OTP</td><td>عام</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/auth/device-token</td><td>تسجيل رمز FCM للجهاز</td><td>مطلوب</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>المطاعم والاكتشاف</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>المسار</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/restaurants</td><td>قائمة المطاعم (فلترة وبحث وترتيب)</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/restaurants/{id}</td><td>تفاصيل مطعم معين</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/restaurants</td><td>إنشاء مطعم جديد (restaurant-owner)</td></tr>
+          <tr><td><span class="badge badge-yellow">PUT</span></td><td>/restaurants/{id}</td><td>تعديل المطعم</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/restaurants/{id}/branches</td><td>فروع المطعم</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/restaurants/{id}/menu</td><td>القائمة الكاملة</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/restaurants/{id}/reviews</td><td>مراجعات المطعم</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/marketplace</td><td>استكشاف المطاعم مع خيارات متقدمة</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>الحجوزات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>المسار</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/reservations</td><td>إنشاء حجز جديد</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/reservations</td><td>قائمة حجوزات المستخدم</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/reservations/{id}</td><td>تفاصيل حجز</td></tr>
+          <tr><td><span class="badge badge-yellow">PATCH</span></td><td>/reservations/{id}/confirm</td><td>تأكيد الحجز (مدير)</td></tr>
+          <tr><td><span class="badge badge-yellow">PATCH</span></td><td>/reservations/{id}/cancel</td><td>إلغاء الحجز</td></tr>
+          <tr><td><span class="badge badge-yellow">PATCH</span></td><td>/reservations/{id}/seat</td><td>إقعاد العميل</td></tr>
+          <tr><td><span class="badge badge-yellow">PATCH</span></td><td>/reservations/{id}/complete</td><td>إكمال الحجز</td></tr>
+          <tr><td><span class="badge badge-yellow">PATCH</span></td><td>/reservations/{id}/no-show</td><td>تحديد غياب العميل</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>الطلبات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>المسار</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/orders</td><td>إنشاء طلب جديد</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/orders</td><td>قائمة طلبات المستخدم</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/orders/{id}</td><td>تفاصيل طلب</td></tr>
+          <tr><td><span class="badge badge-yellow">PATCH</span></td><td>/orders/{id}/status</td><td>تحديث حالة الطلب</td></tr>
+          <tr><td><span class="badge badge-yellow">PATCH</span></td><td>/orders/{id}/cancel</td><td>إلغاء الطلب</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>المدفوعات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>المسار</th><th>الوصف</th><th>المصادقة</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/payments/initiate</td><td>بدء عملية دفع</td><td>مطلوب</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/payments/my</td><td>سجل مدفوعاتي</td><td>مطلوب</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/payments/webhook/paymob</td><td>Webhook خاص بـ Paymob (HMAC-SHA512)</td><td>عام (مُوقَّع)</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/payments/webhook</td><td>Webhook لـ Stripe/Fawry (X-Gateway header)</td><td>عام (مُوقَّع)</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/payments/{id}/refund</td><td>طلب استرداد</td><td>مطلوب</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>الولاء والمكافآت</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>المسار</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/loyalty</td><td>رصيد وتاريخ نقاط الولاء</td></tr>
+          <tr><td><span class="badge badge-green">POST</span></td><td>/loyalty/redeem</td><td>استبدال النقاط</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/coupons/{code}</td><td>التحقق من كوبون خصم</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>التحليلات والإدارة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>المسار</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/analytics/restaurant/{id}</td><td>تحليلات المطعم</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/analytics/branch/{id}</td><td>تحليلات الفرع</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/staff</td><td>إدارة الموظفين</td></tr>
+          <tr><td><span class="badge badge-cyan">GET</span></td><td>/subscriptions</td><td>اشتراك المطعم</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S9: Events & Broadcasting -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s9">
+    <div class="section-title"><span class="icon">📡</span> ٩. الأحداث والبث الفوري</div>
+
+    <div class="card">
+      <p>يستخدم النظام <strong>Laravel Reverb</strong> كخادم WebSocket ذاتي الاستضافة. جميع الأحداث تُبث عبر <span class="inline-code">PrivateChannel</span> مع التحقق من هوية المشترك.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحدث</th><th>القناة</th><th>المشغِّل</th></tr></thead>
+        <tbody>
+          <tr><td>ReservationCreated</td><td><span class="inline-code">private-restaurant.{branch_id}</span></td><td>إنشاء حجز جديد</td></tr>
+          <tr><td>ReservationConfirmed</td><td><span class="inline-code">private-user.{customer_id}</span></td><td>تأكيد الحجز</td></tr>
+          <tr><td>ReservationCancelled</td><td><span class="inline-code">private-user.{customer_id}</span></td><td>إلغاء الحجز</td></tr>
+          <tr><td>ReservationStatusUpdated</td><td><span class="inline-code">private-restaurant.{branch_id}</span></td><td>تغيير أي حالة</td></tr>
+          <tr><td>OrderCreated</td><td><span class="inline-code">private-restaurant.{branch_id}</span></td><td>طلب جديد</td></tr>
+          <tr><td>OrderStatusUpdated</td><td><span class="inline-code">private-user.{customer_id}</span></td><td>تغيير حالة الطلب</td></tr>
+          <tr><td>OrderCancelled</td><td><span class="inline-code">private-user.{customer_id}</span></td><td>إلغاء الطلب</td></tr>
+          <tr><td>PaymentProcessed</td><td><span class="inline-code">private-user.{customer_id}</span></td><td>تأكيد الدفع</td></tr>
+          <tr><td>WaitingListUpdated</td><td><span class="inline-code">private-restaurant.{branch_id}</span></td><td>تغيير في قائمة الانتظار</td></tr>
+          <tr><td>TableStatusUpdated</td><td><span class="inline-code">private-restaurant.{branch_id}</span></td><td>تغيير حالة الطاولة</td></tr>
+          <tr><td>NewReviewPosted</td><td><span class="inline-code">private-restaurant.{id}</span></td><td>مراجعة جديدة</td></tr>
+          <tr><td>UserNotificationSent</td><td><span class="inline-code">private-user.{user_id}</span></td><td>إشعار داخل التطبيق</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert alert-info">
+      <strong>تكوين Reverb:</strong> يعمل على <span class="inline-code">0.0.0.0:8080</span> افتراضياً. يجب تشغيله عبر Supervisor في الإنتاج: <span class="inline-code">php artisan reverb:start --host=0.0.0.0 --port=8080</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S10: Notifications -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s10">
+    <div class="section-title"><span class="icon">🔔</span> ١٠. الإشعارات</div>
+
+    <div class="card">
+      <p>جميع الإشعارات السبعة تنفذ <span class="inline-code">ShouldQueue</span> وتُرسَل عبر طابور <span class="inline-code">notifications</span>.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإشعار</th><th>القنوات</th><th>المشغِّل</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>ReservationCreatedNotification</td>
+            <td><span class="badge badge-green">database</span> <span class="badge badge-blue">mail</span> <span class="badge badge-orange">FCM</span></td>
+            <td>إنشاء حجز جديد</td>
+          </tr>
+          <tr>
+            <td>ReservationConfirmedNotification</td>
+            <td><span class="badge badge-green">database</span> <span class="badge badge-blue">mail</span> <span class="badge badge-orange">FCM</span></td>
+            <td>تأكيد الحجز من المطعم</td>
+          </tr>
+          <tr>
+            <td>ReservationReminderNotification</td>
+            <td><span class="badge badge-green">database</span> <span class="badge badge-orange">FCM</span></td>
+            <td>تذكير تلقائي (30 دقيقة قبل الموعد)</td>
+          </tr>
+          <tr>
+            <td>ReservationCancelledNotification</td>
+            <td><span class="badge badge-green">database</span> <span class="badge badge-blue">mail</span> <span class="badge badge-orange">FCM</span></td>
+            <td>إلغاء الحجز</td>
+          </tr>
+          <tr>
+            <td>OrderStatusChangedNotification</td>
+            <td><span class="badge badge-green">database</span> <span class="badge badge-orange">FCM</span></td>
+            <td>تغيير حالة الطلب</td>
+          </tr>
+          <tr>
+            <td>PaymentConfirmedNotification</td>
+            <td><span class="badge badge-green">database</span> <span class="badge badge-blue">mail</span> <span class="badge badge-orange">FCM</span></td>
+            <td>نجاح عملية الدفع</td>
+          </tr>
+          <tr>
+            <td>WaitingListPromotedNotification</td>
+            <td><span class="badge badge-green">database</span> <span class="badge badge-orange">FCM</span></td>
+            <td>ترقية في قائمة الانتظار</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S11: Payment System -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s11">
+    <div class="section-title"><span class="icon">💳</span> ١١. نظام الدفع</div>
+
+    <div class="card">
+      <h3>بوابات الدفع المدعومة</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>البوابة</th><th>الحالة</th><th>آلية التحقق من Webhook</th><th>الطريقة</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-green">Paymob</span></td><td><span class="badge badge-green">مكتمل ✓</span></td><td>HMAC-SHA512 على حقول <span class="inline-code">obj</span></td><td>Hosted iframe</td></tr>
+            <tr><td><span class="badge badge-yellow">Cash</span></td><td><span class="badge badge-green">مكتمل ✓</span></td><td>لا يوجد</td><td>دفع نقدي</td></tr>
+            <tr><td><span class="badge badge-red">Stripe</span></td><td><span class="badge badge-yellow">TODO</span></td><td>Stripe-Signature header</td><td>PaymentIntent API</td></tr>
+            <tr><td><span class="badge badge-red">Fawry</span></td><td><span class="badge badge-yellow">TODO</span></td><td>SHA-256 hash</td><td>Reference Number</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>تدفق Paymob Accept V1 (3 خطوات)</h3>
+      <ol>
+        <li><strong>المصادقة:</strong> <span class="inline-code">POST /auth/tokens</span> ← PAYMOB_API_KEY → auth_token</li>
+        <li><strong>تسجيل الطلب:</strong> <span class="inline-code">POST /ecommerce/orders</span> — يُرسَل <span class="inline-code">merchant_order_id = payment_number</span></li>
+        <li><strong>مفتاح الدفع:</strong> <span class="inline-code">POST /acceptance/payment_keys</span> → payment_key للـ iframe</li>
+      </ol>
+
+      <h3>الحالات المالية</h3>
+      <ul>
+        <li><span class="badge badge-yellow">PENDING</span> — بانتظار بدء الدفع</li>
+        <li><span class="badge badge-green">PAID</span> — مؤكد عبر Webhook</li>
+        <li><span class="badge badge-red">FAILED</span> — فشل الدفع</li>
+        <li><span class="badge badge-orange">REFUNDED</span> — تم الاسترداد</li>
+      </ul>
+
+      <h3>الفاتورة</h3>
+      <p>تُنشأ تلقائياً عند تأكيد الدفع: <strong>14% ضريبة قيمة مضافة</strong> — الإجمالي = المبلغ الأساسي × 1.14</p>
+    </div>
+
+    <div class="alert alert-warn">
+      <strong>ملاحظة مهمة:</strong> Paymob لا يدعم headers مخصصة في Webhooks. لذلك يستخدم النظام مسار مخصص <span class="inline-code">/payments/webhook/paymob</span> بدلاً من الـ endpoint العام.
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S12: Firebase Integration -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s12">
+    <div class="section-title"><span class="icon">🔥</span> ١٢. تكامل Firebase</div>
+
+    <div class="card">
+      <h3>FCM HTTP v1 API — بدون حزم خارجية</h3>
+      <p>يستخدم النظام FCM HTTP v1 API مباشرةً عبر OAuth2 RS256 JWT، دون الاعتماد على أي حزمة خارجية.</p>
+
+      <h4>آلية الإرسال</h4>
+      <ol>
+        <li>توليد JWT بـ RS256 باستخدام <span class="inline-code">openssl_sign()</span> مع مفتاح Firebase الخاص</li>
+        <li>الحصول على OAuth2 access token من Google</li>
+        <li>تخزين الـ token مؤقتاً في Redis لمدة 3500 ثانية (~58 دقيقة)</li>
+        <li>إرسال الإشعار عبر <span class="inline-code">POST https://fcm.googleapis.com/v1/projects/{id}/messages:send</span></li>
+      </ol>
+
+      <h4>قناة Firebase المخصصة</h4>
+      <p>مُسجَّلة في <span class="inline-code">AppServiceProvider</span> كـ <span class="inline-code">FirebaseChannel</span> لدعم <span class="inline-code">->via('firebase')</span> في الإشعارات</p>
+
+      <h4>متغيرات البيئة المطلوبة</h4>
+      <ul>
+        <li><span class="inline-code">FIREBASE_PROJECT_ID</span></li>
+        <li><span class="inline-code">FIREBASE_PRIVATE_KEY</span> (مفتاح RS256 من Firebase Console)</li>
+        <li><span class="inline-code">FIREBASE_CLIENT_EMAIL</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S13: Scheduled Jobs -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s13">
+    <div class="section-title"><span class="icon">⏰</span> ١٣. المهام المجدولة</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الأمر</th><th>التكرار</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="inline-code">reservations:expire</span></td>
+            <td><span class="badge badge-blue">كل 15 دقيقة</span></td>
+            <td>تحويل الحجوزات التي انتهت مهلة تأكيدها إلى حالة <span class="inline-code">expired</span></td>
+          </tr>
+          <tr>
+            <td><span class="inline-code">reservations:reminders</span></td>
+            <td><span class="badge badge-blue">كل 30 دقيقة</span></td>
+            <td>إرسال تذكيرات للعملاء بموعد حجزهم القادم خلال ساعة</td>
+          </tr>
+          <tr>
+            <td><span class="inline-code">reservations:mark-no-show</span></td>
+            <td><span class="badge badge-blue">كل 15 دقيقة</span></td>
+            <td>تحديد الحجوزات التي لم يحضر أصحابها (15 دقيقة بعد الموعد) كـ <span class="inline-code">no_show</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert alert-warn">
+      <strong>تكوين Cron:</strong> يجب إضافة إدخال cron واحد على الخادم:
+      <pre><code>* * * * * cd /var/www/velora && php artisan schedule:run >> /dev/null 2>&1</code></pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S14: External Services -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s14">
+    <div class="section-title"><span class="icon">🌐</span> ١٤. الخدمات الخارجية</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الخدمة</th><th>الغرض</th><th>الحالة</th><th>أولوية MVP</th></tr></thead>
+        <tbody>
+          <tr><td>🗄️ MySQL</td><td>قاعدة البيانات الرئيسية</td><td><span class="badge badge-green">ضروري</span></td><td>✅ MVP</td></tr>
+          <tr><td>⚡ Redis</td><td>الطوابير والجلسات والذاكرة المؤقتة</td><td><span class="badge badge-green">ضروري</span></td><td>✅ MVP</td></tr>
+          <tr><td>💳 Paymob Accept</td><td>بوابة الدفع الإلكتروني</td><td><span class="badge badge-green">مكتمل</span></td><td>✅ MVP</td></tr>
+          <tr><td>🔥 Firebase FCM</td><td>إشعارات Push للموبايل</td><td><span class="badge badge-green">مكتمل</span></td><td>✅ MVP</td></tr>
+          <tr><td>📧 SMTP</td><td>البريد الإلكتروني للإشعارات</td><td><span class="badge badge-yellow">يحتاج تكوين</span></td><td>✅ MVP</td></tr>
+          <tr><td>📡 Laravel Reverb</td><td>WebSocket للبث الفوري</td><td><span class="badge badge-green">مكتمل</span></td><td>✅ MVP</td></tr>
+          <tr><td>☁️ AWS S3</td><td>تخزين الصور والملفات</td><td><span class="badge badge-yellow">يحتاج تكوين</span></td><td>⚡ مرحلة 2</td></tr>
+          <tr><td>💳 Stripe</td><td>بوابة دفع دولية</td><td><span class="badge badge-red">TODO</span></td><td>⚡ مرحلة 2</td></tr>
+          <tr><td>💳 Fawry</td><td>دفع كاش بالشبكة</td><td><span class="badge badge-red">TODO</span></td><td>⚡ مرحلة 2</td></tr>
+          <tr><td>🌐 Domain/DNS</td><td>النطاق الإلكتروني</td><td><span class="badge badge-yellow">مطلوب</span></td><td>✅ MVP</td></tr>
+          <tr><td>🔒 SSL</td><td>شهادة HTTPS</td><td><span class="badge badge-yellow">مطلوب</span></td><td>✅ MVP</td></tr>
+          <tr><td>📱 Apple Developer</td><td>نشر iOS</td><td><span class="badge badge-yellow">مطلوب</span></td><td>🍎 iOS</td></tr>
+          <tr><td>🤖 Google Play</td><td>نشر Android</td><td><span class="badge badge-yellow">مطلوب</span></td><td>🤖 Android</td></tr>
+          <tr><td>📡 Pusher (بديل)</td><td>WebSocket بديل إذا لزم</td><td><span class="badge badge-blue">اختياري</span></td><td>اختياري</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S15: Environment Variables -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s15">
+    <div class="section-title"><span class="icon">⚙️</span> ١٥. متغيرات البيئة</div>
+
+    <h3>التطبيق والقاعدة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتغير</th><th>القيمة الافتراضية</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">APP_NAME</span></td><td>Velora</td><td>اسم التطبيق</td></tr>
+          <tr><td><span class="inline-code">APP_ENV</span></td><td>production</td><td>بيئة التشغيل</td></tr>
+          <tr><td><span class="inline-code">APP_KEY</span></td><td>—</td><td>مفتاح التشفير (<span class="inline-code">php artisan key:generate</span>)</td></tr>
+          <tr><td><span class="inline-code">APP_URL</span></td><td>https://api.velora.app</td><td>رابط الـ API</td></tr>
+          <tr><td><span class="inline-code">APP_DEBUG</span></td><td>false</td><td>وضع التشخيص (false في الإنتاج)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>قاعدة البيانات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتغير</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">DB_CONNECTION</span></td><td>mysql</td></tr>
+          <tr><td><span class="inline-code">DB_HOST</span></td><td>عنوان خادم MySQL</td></tr>
+          <tr><td><span class="inline-code">DB_PORT</span></td><td>3306</td></tr>
+          <tr><td><span class="inline-code">DB_DATABASE</span></td><td>اسم قاعدة البيانات</td></tr>
+          <tr><td><span class="inline-code">DB_USERNAME</span></td><td>مستخدم MySQL</td></tr>
+          <tr><td><span class="inline-code">DB_PASSWORD</span></td><td>كلمة مرور MySQL</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Redis والطوابير</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتغير</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">REDIS_HOST</span></td><td>عنوان Redis</td></tr>
+          <tr><td><span class="inline-code">REDIS_PASSWORD</span></td><td>كلمة مرور Redis</td></tr>
+          <tr><td><span class="inline-code">REDIS_PORT</span></td><td>6379</td></tr>
+          <tr><td><span class="inline-code">QUEUE_CONNECTION</span></td><td>database</td></tr>
+          <tr><td><span class="inline-code">CACHE_DRIVER</span></td><td>redis</td></tr>
+          <tr><td><span class="inline-code">SESSION_DRIVER</span></td><td>redis</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Paymob</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتغير</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">PAYMOB_API_KEY</span></td><td>مفتاح API من Paymob Dashboard</td></tr>
+          <tr><td><span class="inline-code">PAYMOB_INTEGRATION_ID</span></td><td>معرف التكامل (Card Payments)</td></tr>
+          <tr><td><span class="inline-code">PAYMOB_IFRAME_ID</span></td><td>معرف الـ iframe</td></tr>
+          <tr><td><span class="inline-code">PAYMOB_HMAC_SECRET</span></td><td>سر HMAC للتحقق من Webhooks</td></tr>
+          <tr><td><span class="inline-code">PAYMOB_CALLBACK_URL</span></td><td>رابط إعادة توجيه العميل بعد الدفع</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Firebase</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتغير</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">FIREBASE_PROJECT_ID</span></td><td>معرف مشروع Firebase</td></tr>
+          <tr><td><span class="inline-code">FIREBASE_CLIENT_EMAIL</span></td><td>بريد حساب الخدمة</td></tr>
+          <tr><td><span class="inline-code">FIREBASE_PRIVATE_KEY</span></td><td>المفتاح الخاص (RS256) — يحتوي على أسطر متعددة</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Reverb (WebSocket)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتغير</th><th>القيمة الافتراضية</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">REVERB_APP_ID</span></td><td>معرف تطبيق Reverb</td></tr>
+          <tr><td><span class="inline-code">REVERB_APP_KEY</span></td><td>مفتاح Reverb</td></tr>
+          <tr><td><span class="inline-code">REVERB_APP_SECRET</span></td><td>سر Reverb</td></tr>
+          <tr><td><span class="inline-code">REVERB_HOST</span></td><td>0.0.0.0</td></tr>
+          <tr><td><span class="inline-code">REVERB_PORT</span></td><td>8080</td></tr>
+          <tr><td><span class="inline-code">BROADCAST_CONNECTION</span></td><td>reverb</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>البريد الإلكتروني وS3</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المتغير</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><span class="inline-code">MAIL_MAILER</span></td><td>smtp</td></tr>
+          <tr><td><span class="inline-code">MAIL_HOST</span></td><td>خادم SMTP</td></tr>
+          <tr><td><span class="inline-code">MAIL_PORT</span></td><td>587</td></tr>
+          <tr><td><span class="inline-code">MAIL_USERNAME</span></td><td>بريد المرسل</td></tr>
+          <tr><td><span class="inline-code">MAIL_PASSWORD</span></td><td>كلمة مرور SMTP</td></tr>
+          <tr><td><span class="inline-code">MAIL_FROM_ADDRESS</span></td><td>noreply@velora.app</td></tr>
+          <tr><td><span class="inline-code">AWS_ACCESS_KEY_ID</span></td><td>مفتاح AWS</td></tr>
+          <tr><td><span class="inline-code">AWS_SECRET_ACCESS_KEY</span></td><td>سر AWS</td></tr>
+          <tr><td><span class="inline-code">AWS_DEFAULT_REGION</span></td><td>us-east-1</td></tr>
+          <tr><td><span class="inline-code">AWS_BUCKET</span></td><td>اسم bucket S3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S16: Production Deployment Guide -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s16">
+    <div class="section-title"><span class="icon">🚀</span> ١٦. دليل النشر الإنتاجي</div>
+
+    <div class="card">
+      <h3>متطلبات الخادم</h3>
+      <ul>
+        <li>PHP 8.3+ مع الإضافات: <span class="inline-code">pdo_mysql, redis, openssl, curl, mbstring, xml, zip</span></li>
+        <li>Nginx أو Apache مع دعم HTTPS</li>
+        <li>MySQL 8.0+</li>
+        <li>Redis 7+</li>
+        <li>Composer 2+</li>
+        <li>Supervisor (لإدارة Queue Workers وReverb)</li>
+        <li>Certbot (لشهادة SSL)</li>
+      </ul>
+    </div>
+
+    <h3>خطوات النشر</h3>
+
+    <div class="card">
+      <h4>١. استنساخ المشروع وتثبيت التبعيات</h4>
+      <pre><code>git clone https://github.com/your-org/velora.git /var/www/velora
+cd /var/www/velora
+composer install --no-dev --optimize-autoloader</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٢. إعداد ملف البيئة</h4>
+      <pre><code>cp .env.example .env
+php artisan key:generate
+# تعديل .env بجميع المتغيرات المذكورة في القسم 15
+nano .env</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٣. إعداد قاعدة البيانات</h4>
+      <pre><code>php artisan migrate --force
+php artisan db:seed --force   # إذا توفرت بيانات أولية
+php artisan storage:link</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٤. تحسين الأداء (Optimization)</h4>
+      <pre><code>php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٥. إعداد Supervisor للطوابير وReverb</h4>
+      <pre><code># /etc/supervisor/conf.d/velora-worker.conf
+[program:velora-worker]
+command=php /var/www/velora/artisan queue:work --queue=notifications,default --tries=3 --backoff=5
+autostart=true
+autorestart=true
+stopasgroup=true
+user=www-data
+numprocs=2
+redirect_stderr=true
+stdout_logfile=/var/log/velora-worker.log
+
+[program:velora-reverb]
+command=php /var/www/velora/artisan reverb:start --host=0.0.0.0 --port=8080
+autostart=true
+autorestart=true
+user=www-data
+redirect_stderr=true
+stdout_logfile=/var/log/velora-reverb.log</code></pre>
+      <pre><code>supervisorctl reread
+supervisorctl update
+supervisorctl start all</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٦. إعداد Cron للمهام المجدولة</h4>
+      <pre><code>crontab -e
+# أضف:
+* * * * * cd /var/www/velora && php artisan schedule:run >> /dev/null 2>&1</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٧. إعداد Nginx</h4>
+      <pre><code>server {
+    listen 443 ssl http2;
+    server_name api.velora.app;
+    root /var/www/velora/public;
+    index index.php;
+
+    ssl_certificate /etc/letsencrypt/live/api.velora.app/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.velora.app/privkey.pem;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location /app {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Host $host;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+    }
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٨. الحصول على شهادة SSL</h4>
+      <pre><code>certbot --nginx -d api.velora.app
+certbot renew --dry-run</code></pre>
+    </div>
+
+    <div class="card">
+      <h4>٩. التحقق النهائي</h4>
+      <pre><code>php artisan about
+php artisan queue:monitor
+curl -X GET https://api.velora.app/api/v1/restaurants</code></pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S17: Risks & Technical Debt -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s17">
+    <div class="section-title"><span class="icon">⚠️</span> ١٧. المخاطر والديون التقنية</div>
+
+    <h3>🔴 حرجة</h3>
+    <div class="alert alert-danger">
+      <strong>TD-001: Stripe وFawry غير مكتملتان</strong><br>
+      الحالة الحالية: <span class="inline-code">return ['status' => 'pending_integration']</span> — ستفشل المدفوعات عبر هاتين البوابتين في الإنتاج.<br>
+      <strong>الحل:</strong> تطبيق Stripe PaymentIntent API وFawry Reference Number قبل الإطلاق.
+    </div>
+    <div class="alert alert-danger">
+      <strong>TD-002: 14% VAT مُشفَّرة ثابتة</strong><br>
+      تظهر في موضعين: <span class="inline-code">Order::recalculateTotals()</span> و<span class="inline-code">PaymentService::generateInvoice()</span>.<br>
+      <strong>الحل:</strong> نقلها إلى متغير بيئة أو جدول إعدادات.
+    </div>
+
+    <h3>🟠 عالية</h3>
+    <div class="alert alert-warn">
+      <strong>TD-003: تقدير وقت الانتظار ثابت (20 دقيقة)</strong><br>
+      <span class="inline-code">WaitingListService</span> يستخدم 20 دقيقة × الموضع — ثابت غير مرن.<br>
+      <strong>الحل:</strong> حساب المتوسط الفعلي من بيانات الحجوزات التاريخية.
+    </div>
+    <div class="alert alert-warn">
+      <strong>TD-004: Refund API غير مكتملة</strong><br>
+      <span class="inline-code">PaymentService::refund()</span> تُحدِّث قاعدة البيانات لكن لا ترسل طلب Refund لـ Paymob/Stripe.<br>
+      <strong>الحل:</strong> تطبيق gateway refund API لكل بوابة.
+    </div>
+    <div class="alert alert-warn">
+      <strong>TD-005: لا يوجد Rate Limiting على Webhooks</strong><br>
+      مسارات Webhooks معفاة من CSRF لكن ليس لها حدود طلبات.<br>
+      <strong>الحل:</strong> إضافة Rate Limiter مخصص لـ webhook endpoints.
+    </div>
+
+    <h3>🟡 متوسطة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المشكلة</th><th>الوصف</th><th>الحل المقترح</th></tr></thead>
+        <tbody>
+          <tr><td>TD-006</td><td>لا يوجد API versioning strategy واضح بعد V1</td><td>تحديد سياسة ترقية الإصدار مسبقاً</td></tr>
+          <tr><td>TD-007</td><td>Paymob auth token لا يُخزَّن مؤقتاً</td><td>تخزين في Redis لمدة 3500 ثانية</td></tr>
+          <tr><td>TD-008</td><td>رسائل الخطأ بالإنجليزية في بعض الاستجابات</td><td>توحيد رسائل الخطأ للعربية والإنجليزية</td></tr>
+          <tr><td>TD-009</td><td>لا يوجد Health Check endpoint</td><td>إضافة <span class="inline-code">GET /health</span> يتحقق من DB وRedis وReverb</td></tr>
+          <tr><td>TD-010</td><td>Delivery Areas بدون تطبيق كامل</td><td>تطبيق حساب رسوم التوصيل حسب المنطقة</td></tr>
+          <tr><td>TD-011</td><td>Staff roles لا تؤثر على صلاحيات API حالياً</td><td>ربط StaffRole enum بسياسات صلاحيات مخصصة</td></tr>
+          <tr><td>TD-012</td><td>لا يوجد Soft Delete على جميع النماذج</td><td>مراجعة النماذج الحساسة وإضافة SoftDeletes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- S18: System Readiness Report -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <section class="section" id="s18">
+    <div class="section-title"><span class="icon">📊</span> ١٨. تقرير جاهزية النظام</div>
+
+    <div class="card" style="text-align:center; padding: 40px;">
+      <div class="score-ring">78</div>
+      <div style="font-size: 1.1rem; color: var(--text-muted); margin-top: 8px;">من 100 — جاهز للمرحلة الأولى مع متطلبات</div>
+    </div>
+
+    <div class="card">
+      <h3>تفاصيل النقاط حسب المحور</h3>
+
+      <div class="progress-label"><span>🔐 المصادقة والأمان</span><span>92/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:92%; background: var(--green);"></div></div>
+
+      <div class="progress-label"><span>📅 نظام الحجوزات</span><span>90/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:90%; background: var(--green);"></div></div>
+
+      <div class="progress-label"><span>💳 نظام الدفع (Paymob)</span><span>88/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:88%; background: var(--green);"></div></div>
+
+      <div class="progress-label"><span>🔥 Firebase وإشعارات Push</span><span>85/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:85%; background: var(--green);"></div></div>
+
+      <div class="progress-label"><span>📡 البث الفوري (Reverb)</span><span>85/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:85%; background: var(--green);"></div></div>
+
+      <div class="progress-label"><span>🛒 نظام الطلبات والمنيو</span><span>83/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:83%; background: var(--cyan);"></div></div>
+
+      <div class="progress-label"><span>⭐ نظام الولاء والمكافآت</span><span>80/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:80%; background: var(--cyan);"></div></div>
+
+      <div class="progress-label"><span>⏳ قائمة الانتظار</span><span>78/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:78%; background: var(--cyan);"></div></div>
+
+      <div class="progress-label"><span>💳 Stripe وFawry</span><span>10/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:10%; background: var(--red);"></div></div>
+
+      <div class="progress-label"><span>🚀 جاهزية الإنتاج العامة</span><span>65/100</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:65%; background: var(--yellow);"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>✅ ما اكتمل وجاهز للإنتاج</h3>
+      <ul>
+        <li>✅ نظام المصادقة الكامل (تسجيل، دخول، OTP، تحقق إيميل)</li>
+        <li>✅ نظام الحجوزات بجميع حالاته والحماية من الحجز المزدوج</li>
+        <li>✅ دورة حياة الطلبات الكاملة مع مصفوفة الانتقالات</li>
+        <li>✅ تكامل Paymob Accept V1 الكامل (3 خطوات + Webhook)</li>
+        <li>✅ Firebase FCM v1 بدون حزم خارجية</li>
+        <li>✅ Laravel Reverb — بث فوري عبر 15 حدث</li>
+        <li>✅ 7 أنواع إشعارات متكاملة مع طوابير</li>
+        <li>✅ نظام الولاء والمكافآت بالفئات الأربع</li>
+        <li>✅ المهام المجدولة الثلاثة</li>
+        <li>✅ الأدوار والسياسات والصلاحيات</li>
+        <li>✅ 44 جدول migration مكتملة</li>
+      </ul>
+
+      <h3>❌ ما يجب إكماله قبل الإطلاق</h3>
+      <ul>
+        <li>❌ تكامل Stripe PaymentIntent API</li>
+        <li>❌ تكامل Fawry Reference Number API</li>
+        <li>❌ تطبيق Refund API لبوابات الدفع</li>
+        <li>❌ نقل VAT 14% من الكود إلى الإعدادات</li>
+        <li>❌ إعداد خادم الإنتاج (Supervisor، Nginx، SSL)</li>
+        <li>❌ اختبار Paymob في بيئة Live (بعد sandbox)</li>
+        <li>❌ Health Check endpoint</li>
+        <li>❌ Rate Limiting على Webhook endpoints</li>
+      </ul>
+    </div>
+
+    <div class="alert alert-success">
+      <strong>🎯 توصية النشر:</strong> النظام جاهز للطرح التجريبي (Beta) بعد إكمال: (1) إعداد بيئة الإنتاج، (2) اختبار Paymob Live، (3) تكوين Firebase وSMTP. الإطلاق الكامل يتطلب إكمال Stripe وFawry وRefund API.
+    </div>
+  </section>
+
+  <div style="text-align: center; padding: 40px 0; color: var(--text-muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 40px;">
+    <p>وثيقة معمارية Velora — محدَّثة يونيو 2026 — Laravel 12 + Sanctum + Reverb + Paymob + Firebase FCM v1</p>
+  </div>
+
+</main>
+
+<script>
+  // Theme toggle
+  function toggleTheme() {
+    const body = document.body;
+    const btn = document.getElementById('theme-toggle');
+    if (body.dataset.theme === 'dark') {
+      body.dataset.theme = 'light';
+      btn.textContent = '🌙 الوضع الداكن';
+    } else {
+      body.dataset.theme = 'dark';
+      btn.textContent = '☀️ الوضع الفاتح';
+    }
+  }
+
+  // Active sidebar link on scroll
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('#sidebar a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => link.classList.remove('active'));
+        const id = entry.target.id;
+        const activeLink = document.querySelector(`#sidebar a[href="#${id}"]`);
+        if (activeLink) activeLink.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Mermaid init
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#6366f1',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#4f46e5',
+      lineColor: '#94a3b8',
+      secondaryColor: '#1a1d27',
+      tertiaryColor: '#242736',
+      background: '#1a1d27',
+      mainBkg: '#1a1d27',
+      nodeBorder: '#4f46e5',
+      clusterBkg: '#242736',
+      titleColor: '#e2e8f0',
+      edgeLabelBackground: '#242736',
+      fontFamily: 'Segoe UI, system-ui, sans-serif'
+    },
+    flowchart: { useMaxWidth: true, htmlLabels: true },
+    sequence: { useMaxWidth: true }
+  });
+
+  // Re-init Mermaid on theme change to update colors
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    setTimeout(() => {
+      const isDark = document.body.dataset.theme === 'dark';
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default'
+      });
+      mermaid.run({ nodes: document.querySelectorAll('.mermaid') });
+    }, 100);
+  });
+</script>
+</body>
+</html>

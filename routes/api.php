@@ -71,7 +71,8 @@ Route::prefix('v1')->group(function () {
 
     Route::get('plans', [SubscriptionController::class, 'plans']);
     Route::get('qr/scan/{uuid}', [QrCodeController::class, 'scan']);
-    Route::post('payments/webhook', [PaymentController::class, 'webhook']);
+    Route::post('payments/webhook',        [PaymentController::class, 'webhook']);
+    Route::post('payments/webhook/paymob', [PaymentController::class, 'paymobWebhook']);
 
     // ── Authenticated ────────────────────────────────────
     Route::middleware('auth:sanctum')->group(function () {

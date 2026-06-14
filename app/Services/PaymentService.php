@@ -4,18 +4,24 @@ namespace App\Services;
 
 use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
+use App\Events\PaymentProcessed;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\User;
-use App\Events\PaymentProcessed;
 use App\Notifications\PaymentConfirmedNotification;
+use Illuminate\Support\Facades\Log;
 
 class PaymentService
 {
+    public function __construct(private readonly PaymobService $paymob) {}
+
     /**
      * Initiate a payment for an order or reservation.
+     *
+     * Creates the Payment record first, then calls the gateway. If the gateway
+     * call throws, the Payment record is hard-deleted so no orphan remains.
      */
     public function initiate(
         User $customer,
@@ -37,8 +43,21 @@ class PaymentService
 
         $payment->log('initiated', ['gateway' => $gateway->value, 'amount' => $amount]);
 
-        // Route to gateway handler
-        $gatewayData = $this->dispatchToGateway($payment, $gateway);
+        try {
+            // Eager-load customer so gateway services don't trigger lazy-load queries.
+            $payment->loadMissing('customer');
+            $gatewayData = $this->dispatchToGateway($payment, $gateway);
+        } catch (\Throwable $e) {
+            // Remove the orphaned payment record — it was never accepted by the gateway.
+            $payment->forceDelete();
+            Log::error('Payment initiation failed — payment record removed', [
+                'gateway' => $gateway->value,
+                'amount'  => $amount,
+                'error'   => $e->getMessage(),
+            ]);
+            throw $e;
+        }
+
         $payment->update(['gateway_response' => $gatewayData]);
 
         return $payment->fresh();
@@ -111,22 +130,27 @@ class PaymentService
 
     private function dispatchToGateway(Payment $payment, PaymentGateway $gateway): array
     {
-        // Abstract gateway pattern — implement each gateway here or in separate Gateway classes
-        return match($gateway) {
-            PaymentGateway::CASH    => ['method' => 'cash', 'status' => 'awaiting'],
-            PaymentGateway::PAYMOB  => $this->initiatePaymob($payment),
-            PaymentGateway::STRIPE  => $this->initiateStripe($payment),
-            PaymentGateway::FAWRY   => $this->initiateFawry($payment),
+        return match ($gateway) {
+            PaymentGateway::CASH   => ['method' => 'cash', 'status' => 'awaiting'],
+            PaymentGateway::PAYMOB => $this->initiatePaymob($payment),
+            PaymentGateway::STRIPE => $this->initiateStripe($payment),
+            PaymentGateway::FAWRY  => $this->initiateFawry($payment),
         };
     }
 
     private function initiatePaymob(Payment $payment): array
     {
-        // TODO: Integrate Paymob API
-        // 1. Authenticate → get token
-        // 2. Create order → get order_id
-        // 3. Create payment key → get payment_key
-        return ['gateway' => 'paymob', 'payment_key' => null, 'status' => 'pending_integration'];
+        $result = $this->paymob->initiate($payment);
+
+        return [
+            'gateway'         => 'paymob',
+            'payment_key'     => $result['payment_key'],
+            'iframe_id'       => $result['iframe_id'],
+            'iframe_url'      => $result['iframe_url'],
+            'paymob_order_id' => $result['paymob_order_id'],
+            'callback_url'    => $result['callback_url'],
+            'status'          => 'awaiting_payment',
+        ];
     }
 
     private function initiateStripe(Payment $payment): array
@@ -143,20 +167,46 @@ class PaymentService
 
     private function generateInvoice(Payment $payment): Invoice
     {
-        $subtotal = $payment->amount;
-        $tax      = round($subtotal * 0.14, 2);
+        $payment->loadMissing('order');
+        $order = $payment->order;
+
+        if ($order) {
+            // Snapshot the exact financial values already computed and stored by
+            // Order::recalculateTotals(). The formula there is:
+            //   total = subtotal + tax_amount - discount_amount + delivery_fee
+            // VAT is NOT recalculated here. payment->amount equals order->total,
+            // which already contains tax. Recalculating from payment->amount
+            // would apply VAT a second time.
+            $subtotal    = $order->subtotal;
+            $tax         = $order->tax_amount;
+            $discount    = $order->discount_amount;
+            $deliveryFee = $order->delivery_fee;
+            $total       = $order->total;
+        } else {
+            // Reservation payment — no order is attached.
+            // The collected amount is the exact charge agreed at initiation.
+            // No subtotal/tax breakdown exists at the reservation layer,
+            // so the full amount is recorded as subtotal with zeros elsewhere.
+            $subtotal    = $payment->amount;
+            $tax         = 0.00;
+            $discount    = 0.00;
+            $deliveryFee = 0.00;
+            $total       = $payment->amount;
+        }
 
         return Invoice::create([
-            'customer_id' => $payment->customer_id,
-            'order_id'    => $payment->order_id,
-            'payment_id'  => $payment->id,
-            'subtotal'    => $subtotal,
-            'tax'         => $tax,
-            'discount'    => 0,
-            'total'       => $subtotal + $tax,
-            'currency'    => $payment->currency,
-            'status'      => 'paid',
-            'issued_at'   => now(),
+            'customer_id'    => $payment->customer_id,
+            'order_id'       => $payment->order_id,
+            'reservation_id' => $payment->reservation_id,
+            'payment_id'     => $payment->id,
+            'subtotal'       => $subtotal,
+            'tax'            => $tax,
+            'discount'       => $discount,
+            'delivery_fee'   => $deliveryFee,
+            'total'          => $total,
+            'currency'       => $payment->currency,
+            'status'         => 'paid',
+            'issued_at'      => now(),
         ]);
     }
 }
